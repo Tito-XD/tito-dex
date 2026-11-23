@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:titodex/features/dex/type_chart.dart';
@@ -10,15 +9,12 @@ import 'package:titodex/theme/motion_preferences.dart';
 import 'package:titodex/theme/tito_theme.dart';
 import 'package:titodex/widgets/pokemon_detail_sections.dart';
 import 'package:titodex/widgets/tito_rolling_value.dart';
+import 'support/app_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
-    final nunito = FontLoader('Nunito');
-    for (final weight in ['Regular', 'SemiBold', 'Bold', 'ExtraBold']) {
-      nunito.addFont(rootBundle.load('assets/fonts/Nunito-$weight.ttf'));
-    }
-    await nunito.load();
+    await loadBundledLatinFonts();
   });
   setUp(() async {
     SharedPreferences.setMockInitialValues({});

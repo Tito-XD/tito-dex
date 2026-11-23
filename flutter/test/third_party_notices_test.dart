@@ -24,6 +24,9 @@ void main() {
 
     expect(nunito, contains('SIL OPEN FONT LICENSE Version 1.1'));
     expect(nunito, contains('The Nunito Project Authors'));
+    final allo = await rootBundle.loadString('assets/licenses/allo-OFL.txt');
+    expect(allo, contains('SIL Open Font License, Version 1.1'));
+    expect(allo, contains('Josh Puckett'));
     expect(pokesprite, contains('The MIT License (MIT)'));
     expect(pokesprite, contains('c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e'));
     expect(neroli, contains('Apache License'));
@@ -38,6 +41,7 @@ void main() {
     expect(AppZh.settingsAttributionBody, isNot(contains(retiredClaim)));
     expect(AppZh.settingsAttributionBody, contains('PokéSprite'));
     expect(AppZh.settingsAttributionBody, contains('Nunito'));
+    expect(AppZh.settingsAttributionBody, contains('Allo'));
     expect(AppZh.settingsAttributionBody, contains('Neroli’s Lab'));
     expect(AppZh.settingsAttributionBody, contains('Apache-2.0'));
   });

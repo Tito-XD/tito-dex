@@ -9,9 +9,8 @@ import 'tito_colors.dart';
 /// paper-edge shadow, and lighter type. Solid Plastic and Flat UI must not
 /// read these values.
 ///
-/// Font sizes stay on the existing [TitoTypography] / [DeviceLayout] rules.
-/// Nunito ships Regular/SemiBold/Bold/ExtraBold (400/600/700/800), so body
-/// uses Regular rather than a synthesized 500.
+/// Font sizes stay on the existing [TitoTypography] / [DeviceLayout] rules;
+/// weights are mapped one step lighter for the paper look.
 abstract final class TrainerJournal {
   static const ink = Color(0xFF36475B);
   static const muted = Color(0xFF647487);
@@ -67,7 +66,7 @@ abstract final class TrainerJournal {
     );
   }
 
-  /// Map the historical sticker weights onto fonts we actually ship.
+  /// Map the historical sticker weights one step lighter for the paper look.
   static FontWeight weight(FontWeight requested) {
     if (!appVisualStyle.usesTrainerJournal) return requested;
     if (requested.value >= 800) return FontWeight.w700;

@@ -15,6 +15,7 @@ import 'package:titodex/theme/app_visual_style.dart';
 import 'package:titodex/theme/tito_theme.dart';
 import 'package:titodex/widgets/handheld_input.dart';
 import 'package:titodex/widgets/tito_page_container.dart';
+import 'support/app_fonts.dart';
 
 const _font = String.fromEnvironment('UI_AUDIT_CJK_FONT');
 const _screenshots = bool.fromEnvironment('APP_LAYOUT_SCREENSHOTS');
@@ -186,11 +187,7 @@ Future<void> _loadFonts() async {
   await (FontLoader(
     'MaterialIcons',
   )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
-  final nunito = FontLoader('Nunito');
-  for (final weight in ['Regular', 'SemiBold', 'Bold', 'ExtraBold']) {
-    nunito.addFont(rootBundle.load('assets/fonts/Nunito-$weight.ttf'));
-  }
-  await nunito.load();
+  await loadBundledLatinFonts();
 }
 
 Future<void> _capture(WidgetTester tester, String name) async {

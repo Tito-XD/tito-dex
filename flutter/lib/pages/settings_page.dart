@@ -30,7 +30,6 @@ import '../l10n/game_zh.dart';
 import '../models/journey.dart';
 import '../theme/app_visual_style.dart';
 import '../theme/motion_preferences.dart';
-import '../theme/number_style_preferences.dart';
 import '../widgets/retro_forms.dart';
 import '../theme/retro_style.dart';
 import '../theme/secondary_typography.dart';
@@ -1748,117 +1747,11 @@ class _InterfaceSection extends StatelessWidget {
                   value: motionPreferences.listAnimationsEnabled,
                   onChanged: motionPreferences.setListAnimationsEnabled,
                 ),
-                const StickerRowDivider(),
-                const _NumberStyleRow(),
               ],
             ),
           ),
         );
       },
-    );
-  }
-}
-
-/// Settings → 数字样式（实验）: glyph style of the hero damage / stat numbers.
-class _NumberStyleRow extends StatelessWidget {
-  const _NumberStyleRow();
-
-  static String _label(TitoNumberStyle style) => switch (style) {
-    TitoNumberStyle.standard => AppZh.settingsNumberStyleStandard,
-    TitoNumberStyle.segment => AppZh.settingsNumberStyleSegment,
-    TitoNumberStyle.dotMatrix => AppZh.settingsNumberStyleDotMatrix,
-    TitoNumberStyle.pixel => AppZh.settingsNumberStylePixel,
-    TitoNumberStyle.splitFlap => AppZh.settingsNumberStyleSplitFlap,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: numberStylePreferences,
-      builder: (context, _) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppZh.settingsNumberStyle,
-                style: SecondaryTypography.onCard.body14,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                AppZh.settingsNumberStyleHint,
-                style: SecondaryTypography.onCard.small12.copyWith(
-                  color: TitoTypography.mutedColor,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                key: const ValueKey('settings-number-style'),
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final style in TitoNumberStyle.values)
-                    _NumberStyleChoice(
-                      key: ValueKey('settings-number-style-${style.name}'),
-                      label: _label(style),
-                      selected: numberStylePreferences.style == style,
-                      onTap: () => numberStylePreferences.setStyle(style),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _NumberStyleChoice extends StatelessWidget {
-  const _NumberStyleChoice({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tile = titoChoiceTile(context, selected: selected);
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: Material(
-        color: tile.fill,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(TitoRadii.md),
-          side: tile.outline,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Center(
-                widthFactor: 1,
-                child: Text(
-                  label,
-                  style: SecondaryTypography.onCard.body14.copyWith(
-                    color: tile.foreground,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

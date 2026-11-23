@@ -19,6 +19,7 @@ import '../../widgets/companion_tool_fields.dart';
 import '../../widgets/battle_tool_panels.dart';
 import '../../widgets/secondary_page_scaffold.dart';
 import '../../widgets/tito_animated_number.dart';
+import '../../widgets/tito_rolling_summary.dart';
 
 class StatCalcPage extends StatefulWidget {
   const StatCalcPage({
@@ -120,10 +121,11 @@ class _StatCalcPageState extends State<StatCalcPage> {
           embedded: widget.embedded,
           title: AppZh.companionToolStatCalc,
           subtitle: edition.label,
-          resultSummary: Text(
+          resultSummary: TitoRollingSummary(
             _session.teamMode
                 ? '${AppZh.battleTeamStats} · ${_session.teamCount(widget.journey.party)}'
                 : '${_stat.label} · $result',
+            identity: _session,
           ),
           result: _session.teamMode
               ? BattlePartyResults(
@@ -147,7 +149,6 @@ class _StatCalcPageState extends State<StatCalcPage> {
                                   value: result,
                                   identity: (this, _editingDefender, _stat),
                                   countUp: true,
-                                  retro: true,
                                   textKey: const ValueKey('battle-stat-value'),
                                   style: BattleResultText.hero,
                                 ),

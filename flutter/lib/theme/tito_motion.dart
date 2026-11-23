@@ -12,8 +12,8 @@ abstract final class TitoMotion {
   /// Result numbers counting up from zero (damage, stats, totals).
   static const countUp = Duration(milliseconds: 680);
 
-  /// Odometer roll when a shown value changes.
-  static const odometer = Duration(milliseconds: 420);
+  /// Odometer roll when a shown value changes (passes every value between).
+  static const odometer = Duration(milliseconds: 560);
 
   /// Characters per second for short companion lines.
   static const typewriterCharsPerSecond = 28.0;

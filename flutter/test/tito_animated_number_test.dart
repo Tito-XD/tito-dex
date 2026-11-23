@@ -68,7 +68,10 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
       expect(
         tester.widget<Text>(find.byKey(_textKey)).style!.fontFeatures,
-        contains(const FontFeature.tabularFigures()),
+        containsAll(const [
+          FontFeature.tabularFigures(),
+          FontFeature.slashedZero(),
+        ]),
       );
       await tester.pumpWidget(_app(200));
       expect(find.bySemanticsLabel('200'), findsOneWidget);
@@ -80,7 +83,7 @@ void main() {
     }
   });
 
-  testWidgets('only changed digits roll, each to its own new digit', (
+  testWidgets('the odometer passes through every value in between', (
     tester,
   ) async {
     await tester.pumpWidget(_app(120));
@@ -88,24 +91,37 @@ void main() {
     var frames = await _frames(tester);
     expect(frames.first, '120');
     expect(frames.last, '136');
-    expect(frames.every((f) => f.startsWith('1')), isTrue);
-    // Ones count 0→6, tens 2→3: no other values in between.
-    expect(frames.every((f) => f[1] == '2' || f[1] == '3'), isTrue);
+    final readings = frames.map(int.parse).toList();
+    // Growing values only ever count up, and several values in between show.
+    for (var i = 1; i < readings.length; i++) {
+      expect(readings[i], greaterThan(readings[i - 1]));
+    }
+    expect(readings.length, greaterThan(4));
 
-    await tester.pumpWidget(_app(236));
+    await tester.pumpWidget(_app(98));
     frames = await _frames(tester);
-    expect(frames, ['136', '236']);
+    expect(frames.first, '136');
+    expect(frames.last, '98');
+    final down = frames.map(int.parse).toList();
+    for (var i = 1; i < down.length; i++) {
+      expect(down[i], lessThan(down[i - 1]));
+    }
+  });
 
-    await tester.pumpWidget(_app(210));
-    frames = await _frames(tester);
-    expect(frames.first, '236');
-    expect(frames.last, '210');
-    expect(frames.every((f) => f.startsWith('2')), isTrue);
-    // Each changed slot rolls a single step: it only ever shows its old or its
-    // new digit (tens 3→1, ones 6→0), never the digits in between.
-    expect(frames.every((f) => f[1] == '3' || f[1] == '1'), isTrue);
-    expect(frames.every((f) => f[2] == '6' || f[2] == '0'), isTrue);
-    expect(frames.toSet().difference({'236', '216', '230', '210'}), isEmpty);
+  testWidgets('higher columns only turn while the column below carries', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(95));
+    await tester.pumpWidget(_app(105));
+    // Sample often: the hundreds wheel appears only as the count passes 99.
+    String? before100;
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+      final now = int.parse(_shown(tester));
+      if (now < 100) before100 = '$now';
+    }
+    expect(before100, isNotNull);
+    expect(_shown(tester), '105');
   });
 
   testWidgets('count up rolls in from zero, then changes roll in place', (
@@ -154,22 +170,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('held keyboard input shows each update immediately', (
-    tester,
-  ) async {
+  testWidgets('held keys keep rolling toward the latest value', (tester) async {
     await tester.pumpWidget(_app(100));
     await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowUp);
     try {
-      await tester.pumpWidget(_app(200));
-      expect(_shown(tester), '200');
-      expect(tester.hasRunningAnimations, isFalse);
+      await tester.pumpWidget(_app(110));
+      expect(tester.hasRunningAnimations, isTrue);
+      await tester.pump(const Duration(milliseconds: 60));
+      final mid = int.parse(_shown(tester));
+      await tester.pumpWidget(_app(120));
+      // A repeat mid-roll continues from what is shown.
+      expect(int.parse(_shown(tester)), mid);
+      await tester.pumpAndSettle();
+      expect(_shown(tester), '120');
     } finally {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowUp);
     }
-    await tester.pumpWidget(_app(300));
-    expect(tester.hasRunningAnimations, isTrue);
-    await tester.pumpAndSettle();
-    expect(_shown(tester), '300');
   });
 
   testWidgets('an interrupted roll continues from what is shown', (

@@ -215,28 +215,18 @@ void main() {
     _expectSettled(tester, '25%');
   });
 
-  testWidgets('held input settles each change and release does not replay it', (
-    tester,
-  ) async {
+  testWidgets('held input still rolls each change', (tester) async {
     await tester.pumpWidget(_app('2×'));
-    await tester.pumpWidget(_app('0.5×'));
-    await tester.pump(_midway);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowUp);
     try {
       await tester.pumpWidget(_app('½×'));
+      expect(_tokens(tester), unorderedEquals(['2×', '½×']));
+      expect(tester.hasRunningAnimations, isTrue);
+      await tester.pump(_finished);
       _expectSettled(tester, '½×');
-      await tester.pumpWidget(_app('0×'));
-      _expectSettled(tester, '0×');
     } finally {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowUp);
     }
-    await tester.pumpWidget(_app('0×'));
-    await tester.pump(_finished);
-    _expectSettled(tester, '0×');
-    await tester.pumpWidget(_app('2×'));
-    expect(_tokens(tester), unorderedEquals(['0×', '2×']));
-    expect(tester.hasRunningAnimations, isTrue);
-    await tester.pump(_finished);
   });
 
   testWidgets(

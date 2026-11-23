@@ -23,7 +23,7 @@
 - **Game context first:** edition, generation, and regional scope affect data and calculations.
 - **Focused reference:** provide practical depth without reproducing a full community wiki or simulator.
 
-Visual identity: blue-gray + cream + deep navy, sticker cards, `DeviceShell`, bundled Nunito — see [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
+Visual identity: blue-gray + cream + deep navy, sticker cards, `DeviceShell`, bundled Allo (Nunito fallback) — see [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
 
 ---
 
@@ -103,8 +103,7 @@ acceptance remains open. Exact behavior and validation are
 tracked in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#approved-app-implementation-2026-11-04).
 
 v0.9.26 (`0.9.26+224` / `0.9.26-offline+225`, from `33ea03e` on 2026-11-05)
-adds per-digit odometer numbers with per-slot memory, opt-in experimental
-retro number styles (`numberStylePreferences`, hero numbers only), reorganized
+adds per-digit odometer numbers with per-slot memory, reorganized
 damage/party/matchup result cards, `showTitoConfirmDialog` for destructive
 actions, retryable error panels and several dex/team fixes.
 
@@ -439,7 +438,7 @@ left without a UI entry after this pass.
 Human-visible attribution is maintained in root `CREDITS.md`,
 `THIRD_PARTY_NOTICES.md`, and Settings → “关于 TitoDex · 数据来源与许可”.
 Settings also exposes Flutter's package notices plus the explicitly registered
-Nunito OFL and PokéSprite MIT licenses. The always-visible Settings notice states
+Allo and Nunito OFL and PokéSprite MIT licenses. The always-visible Settings notice states
 that TitoDex is an unofficial learning/personal-play tool with no affiliation,
 authorization, sponsorship, or endorsement by Nintendo, Creatures, GAME FREAK,
 The Pokémon Company, or their affiliates.

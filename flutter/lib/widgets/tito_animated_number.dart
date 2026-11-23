@@ -1,25 +1,28 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../theme/motion_preferences.dart';
-import '../theme/number_style_preferences.dart';
 import '../theme/tito_motion.dart';
-import 'tito_retro_digits.dart';
+import '../theme/tito_typography.dart';
 
-/// An odometer for one visible metric. When the value changes only the
-/// characters that differ roll, each exactly one step from its old glyph to its
-/// new one (never through the digits in between): 120 → 136 rolls the "20" to
-/// "36", 136 → 236 rolls only the hundreds, 236 → 210 rolls the "36" down to
-/// "10". Glyphs roll up when the value grows and down when it shrinks. With
-/// [countUp] the first presentation (and a new [identity]) rolls in from zero.
+/// A mechanical odometer for one visible metric. When the value changes it
+/// travels through every value in between: the last column rolls past each
+/// digit, and a higher column only turns while the column below it rolls from
+/// 9 to 0. 120 → 136 rolls the ones 0→1→…→9→0→…→6 while the tens turn once;
+/// 95 → 105 brings the hundreds column in as the count passes 99. Rolling up
+/// means the value grows, rolling down that it shrinks. With [countUp] the
+/// first presentation (and a new [identity]) counts in from zero.
 ///
 /// [identity] names the metric slot for as long as its page lives. The last
 /// value shown per identity is remembered, so a slot that is rebuilt (a range
 /// gaining its minimum, a card that briefly had no result) rolls on from what
 /// it showed instead of counting up from zero again.
+/// A change that arrives mid-roll continues from the reading on screen, so
+/// held arrows keep the wheels turning toward the latest value.
 /// Assistive technology and every caller read [value]; the rolling frames are
-/// decoration. App/system reduced motion, hidden tabs and held keys show the
-/// final value at once.
+/// decoration. App/system reduced motion and hidden tabs show the final value
+/// at once.
 class TitoAnimatedNumber extends StatefulWidget {
   const TitoAnimatedNumber({
     super.key,
@@ -30,7 +33,6 @@ class TitoAnimatedNumber extends StatefulWidget {
     this.fractionDigits = 0,
     this.suffix = '',
     this.countUp = false,
-    this.retro = false,
   });
 
   final num value;
@@ -43,16 +45,11 @@ class TitoAnimatedNumber extends StatefulWidget {
   /// Digits after the decimal point, for percentages such as `29.7`.
   final int fractionDigits;
 
-  /// Appended after the number (`%`, `×`); rolls only if it changes.
+  /// Appended after the number (`%`, `×`); it does not roll.
   final String suffix;
 
   /// Roll in from zero when the result first appears or its subject changes.
   final bool countUp;
-
-  /// Opt in to the experimental glyph style chosen in Settings (segment, dot
-  /// matrix, pixel, split flap). Only hero numbers pass this; with the
-  /// standard style, or when false, the number is drawn exactly as before.
-  final bool retro;
 
   @override
   State<TitoAnimatedNumber> createState() => TitoAnimatedNumberState();
@@ -75,12 +72,16 @@ class TitoAnimatedNumberState extends State<TitoAnimatedNumber>
   }
 
   late final AnimationController _controller;
-  List<_Wheel> _wheels = const [];
   bool _tickerEnabled = true;
   bool _systemReduced = false;
   bool _entered = false;
   Curve _curve = Curves.easeOutCubic;
-  final _widths = <String, double>{};
+
+  /// Roll endpoints in display units (value × 10^fractionDigits).
+  double _from = 0;
+  double _to = 0;
+
+  double? _digitWidth;
   TextStyle? _measuredStyle;
   TextScaler? _measuredScaler;
 
@@ -89,15 +90,25 @@ class TitoAnimatedNumberState extends State<TitoAnimatedNumber>
       !_systemReduced &&
       motionPreferences.listAnimationsEnabled;
 
-  bool get _rolling => _controller.isAnimating && _wheels.isNotEmpty;
+  bool get _rolling => _controller.isAnimating;
 
-  /// What the wheels show right now (nearest glyph per wheel); the final text
-  /// at rest. Lets tests follow the roll without reading pixels.
+  double get _scale => math.pow(10, widget.fractionDigits).toDouble();
+
+  /// [value] in whole display units, matching the text shown at rest.
+  double _unitsOf(num value) => (value * _scale).roundToDouble();
+
+  /// Current reading in display units.
+  double get _units {
+    if (!_rolling) return _unitsOf(widget.value);
+    return _from + (_to - _from) * _curve.transform(_controller.value);
+  }
+
+  /// What the odometer reads right now (nearest whole display unit); the final
+  /// text at rest. Lets tests follow the roll without reading pixels.
   @visibleForTesting
   String get displayedText {
     if (!_rolling) return _text(widget.value);
-    final t = _curve.transform(_controller.value);
-    return _wheels.map((w) => w.glyphAt(t)).join();
+    return _text(_units.round() / _scale);
   }
 
   String _text(num value) {
@@ -112,26 +123,20 @@ class TitoAnimatedNumberState extends State<TitoAnimatedNumber>
     super.initState();
     _controller = AnimationController(vsync: this, value: 1)
       ..addStatusListener((status) {
-        if (status == AnimationStatus.completed && mounted) {
-          setState(() => _wheels = const []);
-        }
+        if (status == AnimationStatus.completed && mounted) setState(() {});
       });
     motionPreferences.addListener(_motionChanged);
-    if (widget.retro) numberStylePreferences.addListener(_styleChanged);
   }
 
-  void _styleChanged() {
-    if (mounted) setState(_snap);
-  }
+  void _snap() => _controller.value = 1;
 
-  void _snap() {
-    _wheels = const [];
-    _controller.value = 1;
-  }
-
-  void _roll(String from, String to, {required bool up, required bool entry}) {
-    if (from == to) return _snap();
-    _wheels = _Wheel.between(from, to, up: up);
+  /// Rolls from [from] (display units) to the current value.
+  void _roll(double from, {required bool entry}) {
+    final to = _unitsOf(widget.value);
+    // Signs never roll; the odometer only turns over non-negative readings.
+    if (from == to || from < 0 || to < 0) return _snap();
+    _from = from;
+    _to = to;
     _curve = entry ? Curves.easeOutQuart : Curves.easeOutCubic;
     _controller.duration = entry ? TitoMotion.countUp : TitoMotion.odometer;
     _controller.forward(from: 0);
@@ -142,14 +147,9 @@ class TitoAnimatedNumberState extends State<TitoAnimatedNumber>
   void _countUp() {
     final last = _memory[widget.identity];
     if (last != null) {
-      _roll(
-        _text(last),
-        _text(widget.value),
-        up: widget.value >= last,
-        entry: false,
-      );
-    } else if (widget.value != 0) {
-      _roll(_text(0), _text(widget.value), up: widget.value >= 0, entry: true);
+      _roll(_unitsOf(last), entry: false);
+    } else {
+      _roll(0, entry: true);
     }
   }
 
@@ -174,61 +174,43 @@ class TitoAnimatedNumberState extends State<TitoAnimatedNumber>
   @override
   void didUpdateWidget(covariant TitoAnimatedNumber oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.retro != widget.retro) {
-      widget.retro
-          ? numberStylePreferences.addListener(_styleChanged)
-          : numberStylePreferences.removeListener(_styleChanged);
-    }
     _update(oldWidget);
     _remember(widget.identity, widget.value);
   }
 
   void _update(TitoAnimatedNumber oldWidget) {
     if (oldWidget.identity != widget.identity) {
-      // A new subject is a new result: roll it in (activation keys such as A
-      // may still be down here, so they don't suppress the entrance).
-      if (widget.countUp && _canAnimate) {
-        _snap();
-        _countUp();
-      } else {
-        _snap();
-      }
-    } else if (!_canAnimate ||
-        HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty) {
-      // Held arrows repeat edits faster than any animation could follow.
+      // A new subject is a new result: roll it in.
       _snap();
-    } else if (_text(oldWidget.value) != _text(widget.value) ||
-        oldWidget.suffix != widget.suffix) {
+      if (widget.countUp && _canAnimate) _countUp();
+    } else if (!_canAnimate) {
+      _snap();
+    } else if (oldWidget.fractionDigits != widget.fractionDigits) {
+      _snap();
+    } else if (_text(oldWidget.value) != _text(widget.value)) {
       // Continue from what is painted, including an interrupted roll.
-      final from = _rolling
-          ? displayedText
-          : '${_numberOnly(oldWidget)}${oldWidget.suffix}';
-      _roll(
-        from,
-        _text(widget.value),
-        up: widget.value >= oldWidget.value,
-        entry: false,
-      );
+      final from = _rolling ? _units : _unitsOf(oldWidget.value);
+      _roll(from, entry: false);
     }
   }
-
-  String _numberOnly(TitoAnimatedNumber w) => w.fractionDigits == 0
-      ? '${w.value.round()}'
-      : w.value.toDouble().toStringAsFixed(w.fractionDigits);
 
   @override
   void dispose() {
     motionPreferences.removeListener(_motionChanged);
-    numberStylePreferences.removeListener(_styleChanged);
     _controller.dispose();
     super.dispose();
   }
 
-  double _width(String glyph, TextStyle style, TextScaler scaler) {
-    if (glyph.isEmpty) return 0;
-    return _widths.putIfAbsent(glyph, () {
+  double _measureDigit(TextStyle style, TextScaler scaler) {
+    if (_measuredStyle != style || _measuredScaler != scaler) {
+      _digitWidth = null;
+      _measuredStyle = style;
+      _measuredScaler = scaler;
+    }
+    return _digitWidth ??= () {
+      // Tabular figures: every digit has this advance.
       final painter = TextPainter(
-        text: TextSpan(text: glyph, style: style),
+        text: TextSpan(text: '0', style: style),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
@@ -236,21 +218,14 @@ class TitoAnimatedNumberState extends State<TitoAnimatedNumber>
       final width = painter.width;
       painter.dispose();
       return width;
-    });
+    }();
   }
 
   @override
   Widget build(BuildContext context) {
     final base = widget.style ?? DefaultTextStyle.of(context).style;
-    final style = base.copyWith(
-      fontFeatures: [...?base.fontFeatures, const FontFeature.tabularFigures()],
-    );
+    final style = TitoTypography.numeric(base);
     final scaler = MediaQuery.textScalerOf(context);
-    if (_measuredStyle != style || _measuredScaler != scaler) {
-      _widths.clear();
-      _measuredStyle = style;
-      _measuredScaler = scaler;
-    }
     final finalText = _text(widget.value);
     return Semantics(
       label: finalText,
@@ -259,33 +234,6 @@ class TitoAnimatedNumberState extends State<TitoAnimatedNumber>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {
-          final retro = widget.retro
-              ? numberStylePreferences.style
-              : TitoNumberStyle.standard;
-          if (retro != TitoNumberStyle.standard &&
-              titoRetroSupports(finalText)) {
-            final rolling = _canAnimate && _rolling;
-            if (!rolling) {
-              return KeyedSubtree(
-                key: widget.textKey,
-                child: TitoRetroNumber(
-                  numberStyle: retro,
-                  slots: TitoRetroNumber.restSlots(finalText),
-                  style: style,
-                ),
-              );
-            }
-            final slots = [for (final w in _wheels) w.retroSlot];
-            if (slots.every((s) => titoRetroSupports(s.from + s.to))) {
-              return TitoRetroNumber(
-                numberStyle: retro,
-                slots: slots,
-                style: style,
-                t: _curve.transform(_controller.value),
-                up: _wheels.first.up,
-              );
-            }
-          }
           if (!_canAnimate || !_rolling) {
             return Text(
               finalText,
@@ -295,62 +243,110 @@ class TitoAnimatedNumberState extends State<TitoAnimatedNumber>
               style: style,
             );
           }
-          final t = _curve.transform(_controller.value);
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              for (final wheel in _wheels)
-                wheel.build(t, style, (g) => _width(g, style, scaler)),
-            ],
+          return _Odometer(
+            units: _units,
+            columns: math.max(
+              math.max(_digitCount(_from), _digitCount(_to)),
+              widget.fractionDigits + 1,
+            ),
+            fractionDigits: widget.fractionDigits,
+            suffix: widget.suffix,
+            style: style,
+            digitWidth: _measureDigit(style, scaler),
           );
         },
       ),
     );
   }
+
+  static int _digitCount(double units) {
+    final whole = units.round().abs();
+    return whole == 0 ? 1 : '$whole'.length;
+  }
 }
 
-/// One character slot. A still slot keeps its glyph; a changed slot (digit,
-/// sign, a new leading digit appearing, decimal point) rolls exactly one step
-/// from its old glyph to its new one, never through the digits in between.
-class _Wheel {
-  _Wheel(this.glyphs, {required this.up});
+/// One frame of the odometer: [columns] digit wheels reading [units], with a
+/// decimal point before the last [fractionDigits] columns.
+class _Odometer extends StatelessWidget {
+  const _Odometer({
+    required this.units,
+    required this.columns,
+    required this.fractionDigits,
+    required this.suffix,
+    required this.style,
+    required this.digitWidth,
+  });
 
-  /// Glyph per step, first = old, last = new. '' is an empty slot.
-  final List<String> glyphs;
-  final bool up;
+  final double units;
+  final int columns;
+  final int fractionDigits;
+  final String suffix;
+  final TextStyle style;
+  final double digitWidth;
 
-  int get steps => glyphs.length - 1;
-
-  /// This slot's old and new glyph for the retro styles.
-  TitoRetroSlot get retroSlot => TitoRetroSlot(glyphs.first, glyphs.last);
-
-  String glyphAt(double t) => glyphs[(t * steps).round().clamp(0, steps)];
-
-  static List<_Wheel> between(String from, String to, {required bool up}) {
-    // Right-align so ones line up with ones and the suffix with the suffix.
-    final length = from.length > to.length ? from.length : to.length;
-    final a = from.padLeft(length);
-    final b = to.padLeft(length);
-    return [for (var i = 0; i < length; i++) _Wheel.slot(a[i], b[i], up: up)];
+  /// Wheel position of column [i] (0 = last): whole turns of 10^i, plus the
+  /// carry while every column below it rolls from 9 to 0.
+  double _position(int i) {
+    final place = math.pow(10, i).toDouble();
+    final turns = (units / place).floorToDouble();
+    final below = units - turns * place;
+    return turns + math.max(0.0, below - (place - 1));
   }
 
-  factory _Wheel.slot(String a, String b, {required bool up}) {
-    if (a == b) return _Wheel([a == ' ' ? '' : a], up: up);
-    return _Wheel([a == ' ' ? '' : a, b == ' ' ? '' : b], up: up);
-  }
-
-  Widget build(double t, TextStyle style, double Function(String) widthOf) {
-    if (steps == 0) {
-      return Text(glyphs.single, style: style, maxLines: 1, softWrap: false);
+  @override
+  Widget build(BuildContext context) {
+    final children = <Widget>[];
+    for (var i = columns - 1; i >= 0; i--) {
+      // Columns left of the units digit may be a leading zero, shown blank.
+      final leading = i > fractionDigits;
+      children.add(
+        _Wheel(
+          position: _position(i),
+          leading: leading,
+          style: style,
+          digitWidth: digitWidth,
+        ),
+      );
+      if (i == fractionDigits && fractionDigits > 0) {
+        children.add(Text('.', style: style, maxLines: 1));
+      }
     }
-    final position = t * steps;
-    final width =
-        widthOf(glyphs.first) +
-        (widthOf(glyphs.last) - widthOf(glyphs.first)) * t;
-    // An empty line sets the slot height and baseline; glyphs are laid out
-    // at its top-left and only translated while painting.
+    if (suffix.isNotEmpty) {
+      children.add(Text(suffix, style: style, maxLines: 1, softWrap: false));
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: children,
+    );
+  }
+}
+
+/// One digit wheel. [position] counts whole turns (its digit is the position
+/// mod 10); the two digits either side of it are painted, offset by the
+/// fraction. A leading wheel shows turn 0 as blank and narrows as it does.
+class _Wheel extends StatelessWidget {
+  const _Wheel({
+    required this.position,
+    required this.leading,
+    required this.style,
+    required this.digitWidth,
+  });
+
+  final double position;
+  final bool leading;
+  final TextStyle style;
+  final double digitWidth;
+
+  String _glyph(int turn) => leading && turn <= 0 ? '' : '${turn % 10}';
+
+  @override
+  Widget build(BuildContext context) {
+    final lower = position.floor();
+    final width = leading ? digitWidth * position.clamp(0.0, 1.0) : digitWidth;
+    // An empty line sets the wheel height and baseline; digits are laid out
+    // at its top and only translated while painting.
     return SizedBox(
       width: width,
       child: ClipRect(
@@ -358,22 +354,23 @@ class _Wheel {
           clipBehavior: Clip.none,
           children: [
             Text('', style: style, maxLines: 1),
-            for (var k = 0; k <= steps; k++)
-              if ((k - position).abs() < 1.05)
-                Positioned(
-                  left: (width - widthOf(glyphs[k])) / 2,
-                  top: 0,
-                  child: FractionalTranslation(
-                    // Rolling up, later digits wait below; down, above.
-                    translation: Offset(0, (up ? 1 : -1) * (k - position)),
-                    child: Text(
-                      glyphs[k],
-                      style: style,
-                      maxLines: 1,
-                      softWrap: false,
-                    ),
+            for (final turn in [lower, lower + 1])
+              Positioned(
+                left: (width - digitWidth) / 2,
+                top: 0,
+                width: digitWidth,
+                child: FractionalTranslation(
+                  // Larger digits wait below and roll up into place.
+                  translation: Offset(0, turn - position),
+                  child: Text(
+                    _glyph(turn),
+                    style: style,
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
                   ),
                 ),
+              ),
           ],
         ),
       ),

@@ -22,6 +22,7 @@ import 'package:titodex/widgets/battle_move_picker.dart';
 import 'package:titodex/widgets/companion_tool_fields.dart';
 import 'package:titodex/widgets/tito_animated_number.dart';
 import 'package:titodex/widgets/tito_rolling_value.dart';
+import 'support/app_fonts.dart';
 
 const _font = String.fromEnvironment('UI_AUDIT_CJK_FONT');
 const _typeSlot = ValueKey('damage-type-multiplier');
@@ -81,11 +82,7 @@ void main() {
       ),
     });
     await battleToolsService.loadTypeRelations();
-    final nunito = FontLoader('Nunito');
-    for (final weight in ['Regular', 'SemiBold', 'Bold', 'ExtraBold']) {
-      nunito.addFont(rootBundle.load('assets/fonts/Nunito-$weight.ttf'));
-    }
-    await nunito.load();
+    await loadBundledLatinFonts();
     if (_font.isNotEmpty) {
       await (FontLoader('Noto Sans CJK SC')..addFont(
             Future.value(ByteData.sublistView(File(_font).readAsBytesSync())),

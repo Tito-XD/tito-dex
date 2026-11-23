@@ -24,6 +24,7 @@ import 'package:titodex/features/game/game_edition.dart';
 import 'package:titodex/features/game/game_edition_repository.dart';
 import 'package:titodex/models/journey.dart';
 import 'package:titodex/pages/team_page.dart';
+import 'support/app_fonts.dart';
 
 const _auditFont = String.fromEnvironment('UI_AUDIT_CJK_FONT');
 const _exportScreenshots = bool.fromEnvironment('APP_LAYOUT_SCREENSHOTS');
@@ -855,11 +856,7 @@ Future<void> _loadAuditFonts() async {
   await (FontLoader(
     'MaterialIcons',
   )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
-  final nunito = FontLoader('Nunito');
-  for (final weight in ['Regular', 'SemiBold', 'Bold', 'ExtraBold']) {
-    nunito.addFont(rootBundle.load('assets/fonts/Nunito-$weight.ttf'));
-  }
-  await nunito.load();
+  await loadBundledLatinFonts();
 }
 
 Future<void> _waitForTeamDetails(WidgetTester tester) async {

@@ -29,8 +29,9 @@ TitoDex 会在构建阶段整理公开 API、社区资料与技术文档，并�
 
 ## 字体、依赖与外部工具
 
-- [Nunito](https://github.com/googlefonts/nunito)：TitoDex 随 APK 内置的 UI 字体；Copyright 2014 The Nunito Project Authors，依 [SIL Open Font License 1.1](flutter/assets/licenses/nunito-OFL.txt) 分发。
-- Flutter／Dart 与各 pub package：构建时由 Flutter 生成 package notices；App 设置页提供“查看开源许可证”入口。直接随 APK vendored 的 Nunito、PokéSprite 与 Neroli’s Lab 公式移植许可证／NOTICE 由 TitoDex 额外注册。
+- [Allo](https://github.com/joshpuckett/allo) 1.0.3：TitoDex 的主 UI 拉丁字体（可变字体）；Copyright 2026 Josh Puckett，衍生自 Inter（Copyright 2016 The Inter Project Authors），依 [SIL Open Font License 1.1](flutter/assets/licenses/allo-OFL.txt) 分发。
+- [Nunito](https://github.com/googlefonts/nunito)：TitoDex 随 APK 内置的后备 UI 字体；Copyright 2014 The Nunito Project Authors，依 [SIL Open Font License 1.1](flutter/assets/licenses/nunito-OFL.txt) 分发。
+- Flutter／Dart 与各 pub package：构建时由 Flutter 生成 package notices；App 设置页提供“查看开源许可证”入口。直接随 APK vendored 的 Allo、Nunito、PokéSprite 与 Neroli’s Lab 公式移植许可证／NOTICE 由 TitoDex 额外注册。
 - [Neroli’s Lab](https://github.com/nerolis-lab/nerolis-lab) `cb533f240a0551da315151c310b4dbd165091672`：TitoDex 的 Pokémon Sleep 二级工具页移植其睡眠分数、跨午夜时长、19 种食材基础能量、1–70 级食谱倍率与料理能量公式；依 Apache-2.0 使用。完整许可证与上游 NOTICE 随 App 打包，见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。TitoDex 未复制其账号、API、完整食谱库、队伍生产或长期模拟服务，完整能力仍指向 Neroli’s Lab。
 
 许可证正文与打包方式汇总见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
@@ -59,9 +60,10 @@ TitoDex compiles public APIs, community references, and technical documentation 
 - **Pokémon Paraíso and ShinyHunters** — additional companion animation candidates. The APK adds source URLs and exact identity mappings; original files download to a local cache only after confirmation. Source contributor credits and underlying Pokémon-media rights remain unchanged.
 - **PokéSprite** — the vendored Gen 8 type-icon set, pinned at `c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e`; MIT project license, with underlying Pokémon-media rights unchanged.
 - **SteamGridDB community sources and official Pokémon media** — selected game-icon sources. Exact retained source keys and URLs are in `flutter/assets/game_icons/SOURCES.json`; the original pipeline did not retain SteamGridDB uploader identities.
-- **Nunito** — bundled UI font, Copyright 2014 The Nunito Project Authors, SIL OFL 1.1.
+- **Allo** — primary Latin UI font (variable, 1.0.3), Copyright 2026 Josh Puckett, derived from Inter (Copyright 2016 The Inter Project Authors), SIL OFL 1.1.
+- **Nunito** — bundled fallback UI font, Copyright 2014 The Nunito Project Authors, SIL OFL 1.1.
 - **Neroli’s Lab** — sleep-score, overnight-duration, 19 ingredient-value, recipe-level, and cooking-strength helpers are ported from pinned commit `cb533f240a0551da315151c310b4dbd165091672` under Apache-2.0. TitoDex bundles the upstream license and NOTICE, while account/API access, the full recipe catalog, team production, and long-term simulation remain external links.
 
-Flutter package notices plus the vendored Nunito, PokéSprite, and Neroli’s Lab formula-port licenses/notices are available from Settings → Open-source licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the repository paths.
+Flutter package notices plus the vendored Allo, Nunito, PokéSprite, and Neroli’s Lab formula-port licenses/notices are available from Settings → Open-source licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the repository paths.
 
 TitoDex is an unofficial, non-commercial tool intended only for learning and personal gameplay assistance. It is not affiliated with, authorized by, sponsored by, or endorsed by Nintendo Co., Ltd., Creatures Inc., GAME FREAK inc., The Pokémon Company, or their affiliates. Pokémon names, characters, game titles, images, audio, and trademarks belong to their respective owners. TitoDex does not provide game ROMs, keys, paid content, or save editing.

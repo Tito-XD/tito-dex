@@ -192,61 +192,83 @@ class _BattleResultScrollState extends State<BattleResultScroll>
                   alignment: Alignment.topCenter,
                   child: FadeTransition(
                     opacity: _curve,
-                    child: Padding(
-                      key: _summaryKey,
-                      padding: const EdgeInsets.only(top: 4, bottom: 6),
-                      child: Material(
-                        color: surface.fill,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(TitoRadii.lg),
-                          side: surface.outline,
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          key: const ValueKey('battle-result-summary'),
-                          onTap: _expand,
-                          child: Semantics(
-                            button: true,
-                            label: AppZh.battleExpandResult,
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 44),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 10,
+                    child: AnimatedBuilder(
+                      animation: _animation,
+                      // The bar drops in from the departing result and settles;
+                      // it lifts back up as the full result returns.
+                      builder: (context, child) {
+                        final t = _visible
+                            ? Curves.easeOutBack.transform(_animation.value)
+                            : Curves.easeInCubic.transform(_animation.value);
+                        return Transform.translate(
+                          offset: Offset(0, -10 * (1 - t)),
+                          child: Transform.scale(
+                            scale: .94 + .06 * t,
+                            alignment: Alignment.topCenter,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        key: _summaryKey,
+                        padding: const EdgeInsets.only(top: 4, bottom: 6),
+                        child: Material(
+                          color: surface.fill,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(TitoRadii.lg),
+                            side: surface.outline,
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            key: const ValueKey('battle-result-summary'),
+                            onTap: _expand,
+                            child: Semantics(
+                              button: true,
+                              label: AppZh.battleExpandResult,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 44,
                                 ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: AnimatedBuilder(
-                                        animation: _animation,
-                                        builder: (context, _) =>
-                                            _animation.isDismissed
-                                            ? const SizedBox.shrink()
-                                            : DefaultTextStyle(
-                                                style: SecondaryTypography
-                                                    .onCard
-                                                    .small12
-                                                    .copyWith(
-                                                      color: surface.foreground,
-                                                      fontWeight:
-                                                          TitoTypography.weight(
-                                                            FontWeight.w700,
-                                                          ),
-                                                    ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                child: widget.summary,
-                                              ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: AnimatedBuilder(
+                                          animation: _animation,
+                                          builder: (context, _) =>
+                                              _animation.isDismissed
+                                              ? const SizedBox.shrink()
+                                              : DefaultTextStyle(
+                                                  style: SecondaryTypography
+                                                      .onCard
+                                                      .small12
+                                                      .copyWith(
+                                                        color:
+                                                            surface.foreground,
+                                                        fontWeight:
+                                                            TitoTypography.weight(
+                                                              FontWeight.w700,
+                                                            ),
+                                                      ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  child: widget.summary,
+                                                ),
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Icon(
-                                      Icons.expand_more_rounded,
-                                      color: surface.foreground,
-                                      size: 20,
-                                    ),
-                                  ],
+                                      const SizedBox(width: 8),
+                                      Icon(
+                                        Icons.expand_more_rounded,
+                                        color: surface.foreground,
+                                        size: 20,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

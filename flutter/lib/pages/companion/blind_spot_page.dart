@@ -19,6 +19,7 @@ import '../../theme/secondary_typography.dart';
 import '../../widgets/companion_tool_fields.dart';
 import '../../widgets/battle_tool_panels.dart';
 import '../../widgets/secondary_page_scaffold.dart';
+import '../../widgets/tito_rolling_summary.dart';
 
 class BlindSpotPage extends StatefulWidget {
   const BlindSpotPage({
@@ -171,7 +172,8 @@ class _BlindSpotPageState extends State<BlindSpotPage> {
           embedded: widget.embedded,
           title: AppZh.companionToolBlindSpot,
           subtitle: edition.label,
-          resultSummary: Text(
+          resultSummary: TitoRollingSummary(
+            identity: _session,
             _session.teamMode
                 ? AppZh.battleTeamSummary(
                     _session.teamCount(widget.journey.party),

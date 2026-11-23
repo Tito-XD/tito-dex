@@ -37,7 +37,8 @@ These ship **inside** the APK via `pubspec.yaml`:
 | `assets/companion_media/*` | Starter companion GIFs + cries (29 species) |
 | `assets/ask_motion/*.png` | 24 starter props, 106,214 bytes; other prop artwork reuses the Dex bundle |
 | `assets/game_icons/*.png` | Bundled game icons with per-file provenance in `assets/game_icons/SOURCES.json` |
-| `assets/fonts/Nunito-*.ttf` | UI typography (Regular / SemiBold / Bold / ExtraBold) |
+| `assets/fonts/AlloVariable.ttf` | Primary Latin UI typography (variable, wght 100–900) |
+| `assets/fonts/Nunito-*.ttf` | Fallback UI typography (Regular / SemiBold / Bold / ExtraBold) |
 | `AssetManifest.bin`, `FontManifest.json`, `NOTICES.Z` | Flutter asset index |
 
 **Lite APK:** users download the complete offline reference pack through **Settings → 下载完整离线资料包** into app documents (`dex_offline/`). It includes the 1025-species dex and forms, evolution chains, moves, abilities, items, Chinese references, maps, images, and app config. The optional Offline APK adds `assets/dex/bundle.tar.zst` and its manifest, then seeds the same pack on first launch.
@@ -186,7 +187,7 @@ Restore the Lite `version:` and remove the `assets/dex/` entry before committing
 - [ ] Cancelling a background download removes its progress notification; swiping TitoDex away or an Android 15 `dataSync` timeout stops the service and leaves a non-ongoing explanation instead of stale progress
 - [ ] `assets/flutter_assets/assets/fixtures/PKMSS.sav` present
 - [ ] Offline only: archive and manifest present under `assets/flutter_assets/assets/dex/`
-- [ ] Nunito fonts present under `assets/flutter_assets/assets/fonts/`
+- [ ] Allo and Nunito fonts present under `assets/flutter_assets/assets/fonts/`
 - [ ] GitHub Release asset uploaded **after** local verify (same bytes as `releases/` copy)
 - [ ] Publisher run is bound to the successful build run's exact `head_sha`; package metadata and signer checks pass
 - [ ] Release title, opening summary, headings and filenames follow `docs/RELEASES.md`; public copy is Chinese-first

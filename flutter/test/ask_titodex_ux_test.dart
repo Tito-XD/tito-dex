@@ -23,16 +23,13 @@ import 'package:titodex/pages/ask_titodex_page.dart';
 import 'package:titodex/theme/tito_theme.dart';
 import 'package:titodex/widgets/tito_page_container.dart';
 import 'ask_motion_test_images.dart';
+import 'support/app_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     if (!const bool.fromEnvironment('CAPTURE_ASK_UX')) return;
-    final nunito = FontLoader('Nunito');
-    for (final weight in ['Regular', 'SemiBold', 'Bold', 'ExtraBold']) {
-      nunito.addFont(rootBundle.load('assets/fonts/Nunito-$weight.ttf'));
-    }
-    await nunito.load();
+    await loadBundledLatinFonts();
     await (FontLoader(
       'MaterialIcons',
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();

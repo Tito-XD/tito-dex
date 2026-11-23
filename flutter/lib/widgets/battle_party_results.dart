@@ -21,6 +21,7 @@ import '../theme/tito_colors.dart';
 import '../theme/tito_motion.dart';
 import '../theme/tito_surface_tokens.dart';
 import '../theme/tito_typography.dart';
+import 'tito_rolling_summary.dart';
 
 class BattlePartyResults extends StatelessWidget {
   const BattlePartyResults({
@@ -90,10 +91,11 @@ class BattlePartyResults extends StatelessWidget {
           }
         }
       }
-      return Text(
+      return TitoRollingSummary(
         best == null
             ? AppZh.battleTeamSummary(session.teamCount(party))
             : '$bestName · ${best.minPercent.toStringAsFixed(1)}–${best.maxPercent.toStringAsFixed(1)}%',
+        identity: session,
       );
     },
   );

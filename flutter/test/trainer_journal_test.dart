@@ -23,6 +23,7 @@ import 'package:titodex/theme/tito_buttons.dart';
 import 'package:titodex/widgets/retro_forms.dart';
 import 'package:titodex/widgets/tito_fact_grid.dart';
 import 'package:titodex/widgets/trainer_card.dart';
+import 'support/app_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -468,12 +469,7 @@ void main() {
 }
 
 Future<void> _loadBundledFonts() async {
-  final loader = FontLoader('Nunito')
-    ..addFont(rootBundle.load('assets/fonts/Nunito-Regular.ttf'))
-    ..addFont(rootBundle.load('assets/fonts/Nunito-SemiBold.ttf'))
-    ..addFont(rootBundle.load('assets/fonts/Nunito-Bold.ttf'))
-    ..addFont(rootBundle.load('assets/fonts/Nunito-ExtraBold.ttf'));
-  await loader.load();
+  await loadBundledLatinFonts();
 }
 
 Future<void> _writeHomePreview(

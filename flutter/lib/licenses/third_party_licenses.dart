@@ -7,6 +7,10 @@ import 'package:flutter/services.dart';
 /// entries cover files shipped from `assets/` rather than package code.
 void registerThirdPartyLicenses() {
   _registerAssetLicense(
+    packageNames: const ['Allo'],
+    assetPath: 'assets/licenses/allo-OFL.txt',
+  );
+  _registerAssetLicense(
     packageNames: const ['Nunito'],
     assetPath: 'assets/licenses/nunito-OFL.txt',
   );

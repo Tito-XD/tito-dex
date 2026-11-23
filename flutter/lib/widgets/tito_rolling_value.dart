@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../theme/motion_preferences.dart';
 import '../theme/tito_motion.dart';
+import '../theme/tito_typography.dart';
 
 /// Rolls between exact formatted values, including decimals and fractions.
 /// Unlike a numeric tween, intermediate frames never invent another value.
@@ -86,8 +86,7 @@ class _TitoRollingValueState extends State<TitoRollingValue>
     if (oldWidget.identity != widget.identity) {
       _slotWidth = 0;
       _snap();
-    } else if (!_canAnimate ||
-        HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty) {
+    } else if (!_canAnimate) {
       _snap();
     } else if (oldWidget.value != widget.value) {
       final currentY = _incomingY;
@@ -133,12 +132,7 @@ class _TitoRollingValueState extends State<TitoRollingValue>
               ? const TextStyle(fontWeight: FontWeight.bold)
               : null,
         );
-    return inherited.copyWith(
-      fontFeatures: [
-        ...?inherited.fontFeatures,
-        const FontFeature.tabularFigures(),
-      ],
-    );
+    return TitoTypography.numeric(inherited);
   }
 
   @override

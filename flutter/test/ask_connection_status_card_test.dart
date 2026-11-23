@@ -11,6 +11,7 @@ import 'package:titodex/features/journey/progression_hints.dart';
 import 'package:titodex/l10n/app_locale.dart';
 import 'package:titodex/widgets/ask/ask_connection_status_card.dart';
 import 'package:titodex/theme/tito_theme.dart';
+import 'support/app_fonts.dart';
 
 const connected = AskTitoDexWorkerStatus(
   availability: AskTitoDexAvailability.online,
@@ -98,12 +99,7 @@ void main() {
   final capture = Platform.environment['TITODEX_STATUS_CAPTURE'] == '1';
   setUpAll(() async {
     if (!capture) return;
-    final nunito = FontLoader('Nunito')
-      ..addFont(rootBundle.load('assets/fonts/Nunito-Regular.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/Nunito-SemiBold.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/Nunito-Bold.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/Nunito-ExtraBold.ttf'));
-    await nunito.load();
+    await loadBundledLatinFonts();
     final icons = FontLoader('MaterialIcons')
       ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
     await icons.load();

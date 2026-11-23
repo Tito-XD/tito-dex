@@ -8,7 +8,8 @@ Those rights remain with their respective rights holders.
 
 | Component | Use | License text |
 | --- | --- | --- |
-| Nunito | Bundled UI font | [`flutter/assets/licenses/nunito-OFL.txt`](flutter/assets/licenses/nunito-OFL.txt) |
+| Allo | Primary Latin UI font (variable) | [`flutter/assets/licenses/allo-OFL.txt`](flutter/assets/licenses/allo-OFL.txt) |
+| Nunito | Bundled fallback UI font | [`flutter/assets/licenses/nunito-OFL.txt`](flutter/assets/licenses/nunito-OFL.txt) |
 | PokéSprite | Vendored Gen 8 type icons | [`flutter/assets/licenses/pokesprite-MIT.txt`](flutter/assets/licenses/pokesprite-MIT.txt) |
 | Neroli’s Lab | Ported Pokémon Sleep sleep-score and cooking formulas plus ingredient values, pinned at `cb533f240a0551da315151c310b4dbd165091672` | [`flutter/assets/licenses/nerolis-lab-Apache-2.0.txt`](flutter/assets/licenses/nerolis-lab-Apache-2.0.txt) and [`nerolis-lab-NOTICE.txt`](flutter/assets/licenses/nerolis-lab-NOTICE.txt) |
 

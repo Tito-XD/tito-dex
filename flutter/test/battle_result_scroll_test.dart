@@ -50,9 +50,14 @@ void main() {
         tester.getTopLeft(find.text('Inputs')).dy,
         closeTo(inputY - 310, .1),
       );
+      // Mid-entrance the bar is still dropping in from above.
+      final bar = find.byKey(const ValueKey('battle-result-summary'));
+      final settledTop = 4.0;
+      expect(tester.getTopLeft(bar).dy, lessThan(settledTop));
       await tester.pumpAndSettle();
       expect(find.text('Attack 120'), findsOneWidget);
       expect(transition.sizeFactor.value, 1);
+      expect(tester.getTopLeft(bar).dy, closeTo(settledTop, .1));
       await tester.tap(find.byKey(const ValueKey('battle-result-summary')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));

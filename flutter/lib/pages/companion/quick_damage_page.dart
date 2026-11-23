@@ -28,6 +28,7 @@ import '../../widgets/secondary_page_scaffold.dart';
 import '../../widgets/sticker_card.dart';
 import '../../widgets/tito_rolling_value.dart';
 import '../../widgets/tito_animated_number.dart';
+import '../../widgets/tito_rolling_summary.dart';
 
 class QuickDamagePage extends StatefulWidget {
   const QuickDamagePage({
@@ -274,10 +275,11 @@ class _QuickDamagePageState extends State<QuickDamagePage> {
                   screened: _defenderScreened,
                   spread: _isSpreadMove,
                 )
-              : Text(
+              : TitoRollingSummary(
                   estimate == null
                       ? AppZh.companionDamageResultTitle
                       : '${estimate.minDamage}–${estimate.maxDamage} HP · ${estimate.minPercent.toStringAsFixed(1)}–${estimate.maxPercent.toStringAsFixed(1)}%',
+                  identity: _session,
                 ),
           result: _loading
               ? const BattleResultLoading()
@@ -688,7 +690,6 @@ class _DamageResultCard extends StatelessWidget {
           identity: (identity, slot),
           countUp: true,
           suffix: suffix,
-          retro: true,
           style: hero,
         );
     final typeMultiplier = formatTypeMultiplier(estimate.typeMultiplier);

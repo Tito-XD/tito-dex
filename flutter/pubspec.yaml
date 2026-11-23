@@ -84,6 +84,9 @@ flutter:
     - assets/licenses/
 
   fonts:
+    - family: Allo
+      fonts:
+        - asset: assets/fonts/AlloVariable.ttf
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito-Regular.ttf

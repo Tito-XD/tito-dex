@@ -22,6 +22,7 @@ import 'package:titodex/widgets/pokemon_card.dart';
 import 'package:titodex/widgets/retro_forms.dart';
 import 'package:titodex/widgets/tito_page_container.dart';
 import 'package:titodex/widgets/type_badge.dart';
+import 'support/app_fonts.dart';
 
 const _summary = PokemonSummary(
   id: 1,
@@ -291,11 +292,7 @@ void main() {
         final icons = FontLoader('MaterialIcons')
           ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
         await icons.load();
-        final nunito = FontLoader('Nunito');
-        for (final weight in ['Regular', 'SemiBold', 'Bold', 'ExtraBold']) {
-          nunito.addFont(rootBundle.load('assets/fonts/Nunito-$weight.ttf'));
-        }
-        await nunito.load();
+        await loadBundledLatinFonts();
       }
       for (final style in AppVisualStyle.values) {
         await appVisualStyle.setStyle(style);

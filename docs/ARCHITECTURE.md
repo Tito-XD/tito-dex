@@ -21,7 +21,7 @@ is the portability path, and parser coverage remains fixture-gated.
 
 | Concern | Implementation |
 | --- | --- |
-| UI | Flutter custom widgets, `DeviceShell`, `TitoPageContainer`, Nunito |
+| UI | Flutter custom widgets, `DeviceShell`, `TitoPageContainer`, Allo (Nunito fallback) |
 | Routing | `go_router`: Home, Team, Journey, Dex, Search, Settings, reference pages, battle tools and Sleep tools |
 | Persistence | `shared_preferences` repositories |
 | Save import | One persisted document URI; HGSS rich parser; experimental Gen I–VII metadata adapters |

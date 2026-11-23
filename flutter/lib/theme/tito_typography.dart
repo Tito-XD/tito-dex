@@ -5,9 +5,22 @@ import 'device_layout.dart';
 import 'tito_colors.dart';
 import 'trainer_journal.dart';
 
-/// TitoDex typography — always uses bundled Nunito, never bare system font.
+/// TitoDex typography — Allo for Latin, system CJK for Chinese.
 abstract final class TitoTypography {
-  static const fontFamily = 'Nunito';
+  static const fontFamily = 'Allo';
+
+  /// Allo figures for calculated values (damage, stats, multipliers): every
+  /// digit the same width so rolling digits never shift, and a slashed zero
+  /// so 0 never reads as O.
+  static const numericFeatures = [
+    FontFeature.tabularFigures(),
+    FontFeature.slashedZero(),
+  ];
+
+  /// Adds [numericFeatures] to [style], keeping any features it already has.
+  static TextStyle numeric(TextStyle style) => style.copyWith(
+    fontFeatures: [...?style.fontFeatures, ...numericFeatures],
+  );
 
   /// Theme-correct body ink: Journal gray-blue, Flat `onSurface`.
   static Color get inkColor => resolveColor(TitoColors.ink);
@@ -17,7 +30,7 @@ abstract final class TitoTypography {
   static Color get mutedColor => resolveColor(TitoColors.mutedInk);
 
   /// Weight for styles built outside [style] (e.g. `copyWith`): Trainer's
-  /// Journal maps onto the Nunito cuts that actually ship.
+  /// Journal maps each weight one step lighter.
   static FontWeight weight(FontWeight requested) =>
       TrainerJournal.weight(requested);
 
@@ -62,6 +75,7 @@ abstract final class TitoTypography {
     return TextStyle(
       fontFamily: fontFamily,
       fontFamilyFallback: const [
+        'Nunito',
         'Noto Sans CJK SC',
         'Noto Sans SC',
         'sans-serif',

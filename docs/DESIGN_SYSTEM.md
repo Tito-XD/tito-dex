@@ -163,8 +163,10 @@ as a selection highlight.
 
 克制、能力值、伤害、盲点共用一体式分段导航和同一组攻守双方配置，滚动状态各自保留。
 四页按「范围切换 → 完整结果 → 参数」整页连续滚动，结果和参数共用一个纵向列表。
-完整结果离开视野后，顶部出现可点击的一行摘要；240ms 缓出展开并渐显，回看时
-180ms 收起淡出，页面以 380ms 缓入缓出回到完整结果。摘要浮层不改变输入区位置，
+完整结果离开视野后，顶部出现可点击的一行摘要；240ms 缓出展开并渐显，同时从上方
+10px 落下、由 94% 放大到原尺寸并带一点回弹，回看时 180ms 上提收起淡出，页面以
+380ms 缓入缓出回到完整结果。摘要里的数字用 `TitoRollingSummary` 按里程表滚动，
+文字不动；换了措辞（换能力项、换工具）时数字直接显示。摘要浮层不改变输入区位置，
 边界留有回滞以避免慢速滚动时闪烁；系统减少动画时直接切换。长表和大字不再
 限高或套第二个纵向滚动区。输入聚焦留出摘要所需空间。
 工具导航和「攻守双方／整队」共用轻薄的分段控件，外框圆角 12、滑块圆角 8，左右与下方卡片齐平，触摸高度至少 44；
@@ -303,8 +305,12 @@ package through `retroStyle`:
 
 ## Typography
 
-Bundled Nunito and `SecondaryTypography` provide the fixed comfort baseline for
-secondary routes. These sizes do not multiply by `handheldUiScale`:
+Bundled Allo (variable, wght 100–900) is the Latin UI font, with Nunito and
+system CJK fonts as fallbacks for any glyph Allo lacks; Chinese always renders
+in the system CJK font. Calculated values (damage, stats, multipliers, rolling
+numbers) add `TitoTypography.numeric`: tabular figures so digits never shift
+and a slashed zero so 0 never reads as O. `SecondaryTypography` provides the
+fixed comfort baseline for secondary routes. These sizes do not multiply by `handheldUiScale`:
 
 | Tier | px | Token | Typical use |
 | --- | ---: | --- | --- |
@@ -315,9 +321,8 @@ secondary routes. These sizes do not multiply by `handheldUiScale`:
 | Small | 12 | `small12` / `team12` | Hints, HP/EXP and compact labels |
 
 Dex, Team, Journey, Search, Settings and battle/Sleep tools use this hierarchy.
-Trainer's Journal remaps Nunito weights one step lighter (body Regular 400,
-labels SemiBold 600, titles Bold 700) because the bundled files have no
-Medium cut. Sizes stay the same in every theme.
+Trainer's Journal remaps weights one step lighter (body Regular 400, labels
+SemiBold 600, titles Bold 700); Allo renders every weight on its variable axis. Sizes stay the same in every theme.
 The Home dashboard intentionally stays larger for glanceability: its title is
 layout-driven near 33 px, quick tiles own explicit sizes, and trainer details
 may use `homeDetailMultiplier`. `TitoFontScale` is retired; layout dimensions
@@ -531,9 +536,8 @@ behavior; Android installer and launcher confirmation remain system surfaces.
 | --- | --- | --- |
 | Stagger | `TitoListReveal`：14px 上浮 + 淡入，`staggerDelay` 每行 40ms、最多 8 级；图鉴网格按行+列斜向波浪（每级 34ms） | 新结果集才错峰；滚回、页面切回、数据刷新不重播，点击/按键不等待入场完成 |
 | Spring | `StickerPressable` 释放使用 `SpringSimulation`（`TitoMotion.pressSpring`，欠阻尼，约 350ms 回到静止并轻微过冲）；按下 70ms 缓出下沉 | 手账与塑料主题生效；Flat UI 继续由 Material 状态层反馈。减少动画时直接回到静止 |
-| 数字样式（实验） | 设置 → 界面风格 → 数字样式（实验）：默认 / 段码 / 点阵 / 像素字 / 翻页牌，偏好键 `appearance.numberStyle`（`numberStylePreferences`）。只对显式传 `TitoAnimatedNumber(retro: true)` 的大数字生效，目前仅伤害页与能力值页的 hero 数字；表格、队伍行不传。字形由 `lib/widgets/tito_retro_digits.dart` 用 CustomPaint 绘制（无字体、无新资源），亮色取传入文字色，未点亮部分取其低透明度，翻页牌底板取 `TitoSurfaceTokens`（`deep`/`inset`/`knob`）。按主题区分：训练家手帐为圆角线段与柔和描边，固态塑料为更粗线段、点亮发光与顶部高光，扁平为直角线段、无阴影无描边。变化时只有变化的字符动：段码交叉淡入淡出，点阵/像素字按行推入（变大自下而上、变小自上而下），翻页牌只翻变化的那一块。减少动画、隐藏标签页与按住方向键时直接显示最终值；语义与 key 保持不变；遇到字形表之外的字符退回普通 Text | 实验功能；默认关闭，不影响其他数字 |
 | Skeleton | `TitoShimmer` 斜向扫光（1.3s 周期）；`TitoCardSkeleton`、详情头、图鉴网格骨架整组共用一个 ticker；`TitoSkeletonBox(shimmer: true)` 单块扫光 | 仍经 `TitoSkeletonGate` 延迟出现。减少动画、关闭界面动画或隐藏页时静态显示 |
-| Count Up / 数值滚动 | `TitoAnimatedNumber(countUp: true)`：结果首次出现或换对象时从 0 滚入（680ms easeOutQuart）；之后改参数按里程表逐位滚动：只有变化的数位滚动，且每位只滚一步（旧数字→新数字，不经过中间数字；120→136 只滚“20→36”，136→236 只滚百位，236→210 的个位直接 6→0），数值变大向上滚、变小向下滚（420ms easeOutCubic），被打断时从当前显示继续；identity 只标识指标槽位（不含对象/招式），换防守方或招式也逐位滚；同一槽位被重建（范围出现最小值、结果短暂为空）时从该槽位上次显示的值滚动，只有页面里第一次出现才从 0 滚入；支持小数位与后缀。已用于伤害百分比（含血条同步）、能力值结果、整队伤害与整队能力值表；属性/本系倍率继续用 `TitoRollingValue` 的旧值→新值滚轮 | 离散倍率不生成虚构中间值。连续按住方向键时直接显示；无障碍、摘要与计算始终读取最终值 |
+| Count Up / 数值滚动 | `TitoAnimatedNumber(countUp: true)`：结果首次出现或换对象时从 0 滚入（680ms easeOutQuart）；之后改参数按机械里程表滚动：数值经过中间的每一个值，个位滚过每个数字，高位只在下一位从 9 进到 0 时才转动（120→136 个位转过 0…9…6、十位转一格；95→105 在越过 99 时百位才出现），变大向上滚、变小向下滚（560ms easeOutCubic）；被打断或按住方向键连续改值时从当前读数继续滚向最新值，不跳到结果；identity 只标识指标槽位（不含对象/招式），换防守方或招式也会滚动；同一槽位被重建（范围出现最小值、结果短暂为空）时从该槽位上次显示的值滚动，只有页面里第一次出现才从 0 滚入；支持小数位，后缀（`%`、`×`）不滚动。数字一律用 Allo 等宽数字与斜线 0（`TitoTypography.numeric`）。已用于伤害百分比（含血条同步）、能力值结果、整队伤害与整队能力值表；属性/本系倍率继续用 `TitoRollingValue` 的旧值→新值滚轮 | 离散倍率不生成虚构中间值。无障碍、摘要与计算始终读取最终值；减少动画与隐藏标签页直接显示 |
 | Typewriter | `TitoTypewriterText`（每秒 28 字）：首页同行宝可梦的对话气泡；Ask 保留原有逐步呈现 | 仅用于角色台词这类短句。整行先按最终尺寸排版，不撑动气泡；读屏一次读完整句 |
 | Marquee | `TitoMarquee`：设置 → 关于的“资料与媒体来源”横条循环滚动，边缘渐隐 | 只放装饰性重复信息，完整 Credits 仍在下方展开区。放得下或减少动画时改为静态换行，不滚动 |
 
