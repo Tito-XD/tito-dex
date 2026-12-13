@@ -686,6 +686,61 @@ abstract final class AppZh {
       t('settingsAttributionHint', '非官方学习工具 · 查看完整 Credits 与权利说明');
   static String get settingsOpenSourceLicenses =>
       t('settingsOpenSourceLicenses', '查看开源许可证');
+  static String get feedbackTitle => t('feedbackTitle', '反馈问题或建议');
+  static String get feedbackIntro =>
+      t('feedbackIntro', '遇到问题、有建议，或者只是想聊聊，都可以告诉站长。');
+  static String get feedbackPublicNotice => t(
+    'feedbackPublicNotice',
+    '留言会公开记录在 TitoDex 的 GitHub Issues，请不要填写密码、存档等隐私信息。',
+  );
+  static String get feedbackCategory => t('feedbackCategory', '想法类型');
+  static String get feedbackCategoryBug =>
+      t('feedbackCategoryBug', '遇到小问题');
+  static String get feedbackCategoryIdea => t('feedbackCategoryIdea', '一个想法');
+  static String get feedbackCategoryOther =>
+      t('feedbackCategoryOther', '随便聊聊');
+  static String get feedbackNickname => t('feedbackNickname', '昵称（选填）');
+  static String get feedbackMessage => t('feedbackMessage', '留言');
+  static String get feedbackMessageHint => t(
+    'feedbackMessageHint',
+    '写 3–2000 字，说明你遇到了什么，或者想建议什么。',
+  );
+  static String get feedbackDiagnostics =>
+      t('feedbackDiagnostics', '会一并附上的信息');
+  static String get feedbackSend => t('feedbackSend', '发送留言');
+  static String get feedbackSent => t('feedbackSent', '已发送，谢谢你的留言！');
+  static String get feedbackGithub => t('feedbackGithub', '在 GitHub 上提交');
+  static String get feedbackGithubFailed => t(
+    'feedbackGithubFailed',
+    '没有打开浏览器，留言内容还保留着。',
+  );
+  static String get feedbackFailedTitle =>
+      t('feedbackFailedTitle', '没有发送成功');
+  static String get feedbackFailedNetwork => t(
+    'feedbackFailedNetwork',
+    '暂时连不上反馈服务，请检查网络后重试；你写的内容还在。',
+  );
+  static String get feedbackFailedBusy => t(
+    'feedbackFailedBusy',
+    '提交有些频繁，请稍后再试；你写的内容还在。',
+  );
+  static String get feedbackFailedInvalid => t(
+    'feedbackFailedInvalid',
+    '内容不符合要求，请检查字数后重试；你写的内容还在。',
+  );
+  static String get feedbackVersion => t('feedbackVersion', '版本');
+  static String get feedbackDevice => t('feedbackDevice', '设备');
+  static String get feedbackSystem => t('feedbackSystem', '系统');
+  static String get feedbackLanguage => t('feedbackLanguage', '语言');
+  static String get feedbackColon => t('feedbackColon', '：');
+  static String feedbackParen(String value) =>
+      t('feedbackParen', '（$value）', {'value': value});
+  static String get feedbackLanguageZh => t('feedbackLanguageZh', '简体中文');
+  static String get feedbackChannelLite => t('feedbackChannelLite', 'Lite');
+  static String get feedbackChannelOffline =>
+      t('feedbackChannelOffline', 'Offline');
+  static String feedbackGithubTitle(String category) =>
+      t('feedbackGithubTitle', 'App 反馈 · $category', {'category': category});
   static String get settingsUnofficialNotice => t(
     'settingsUnofficialNotice',
     '非官方学习工具：与 Nintendo、Creatures、GAME FREAK、The Pokémon Company 无隶属、授权、赞助或认可关系。',

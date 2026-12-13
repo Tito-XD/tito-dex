@@ -415,6 +415,41 @@ const kAppEn = <String, String>{
   'settingsAttributionHint':
       'Unofficial learning tool · full Credits and rights notes',
   'settingsOpenSourceLicenses': 'View open-source licenses',
+  'feedbackTitle': 'Send feedback',
+  'feedbackIntro':
+      'Hit a problem, have a suggestion, or just want to say hello? Tell the developer.',
+  'feedbackPublicNotice':
+      'Messages are published publicly in TitoDex’s GitHub Issues. Please leave out passwords, save files and other private information.',
+  'feedbackCategory': 'Type',
+  'feedbackCategoryBug': 'Ran into a problem',
+  'feedbackCategoryIdea': 'An idea',
+  'feedbackCategoryOther': 'Just chatting',
+  'feedbackNickname': 'Nickname (optional)',
+  'feedbackMessage': 'Message',
+  'feedbackMessageHint':
+      'Write 3–2000 characters about what happened or what you would like to see.',
+  'feedbackDiagnostics': 'Attached automatically',
+  'feedbackSend': 'Send feedback',
+  'feedbackSent': 'Sent. Thank you for the feedback!',
+  'feedbackGithub': 'Submit on GitHub',
+  'feedbackGithubFailed': 'Could not open a browser; your message is still here.',
+  'feedbackFailedTitle': 'Feedback was not sent',
+  'feedbackFailedNetwork':
+      'The feedback service could not be reached. Check your connection and retry; your message is still here.',
+  'feedbackFailedBusy':
+      'Too many submissions right now. Please try again later; your message is still here.',
+  'feedbackFailedInvalid':
+      'The message could not be accepted. Check its length and try again; your message is still here.',
+  'feedbackVersion': 'Version',
+  'feedbackDevice': 'Device',
+  'feedbackSystem': 'System',
+  'feedbackLanguage': 'Language',
+  'feedbackColon': ': ',
+  'feedbackParen': ' ({value})',
+  'feedbackLanguageZh': '简体中文',
+  'feedbackChannelLite': 'Lite',
+  'feedbackChannelOffline': 'Offline',
+  'feedbackGithubTitle': 'App feedback · {category}',
   'settingsUnofficialNotice':
       'Unofficial learning tool: not affiliated with, licensed, sponsored, or endorsed by Nintendo, Creatures, GAME FREAK, or The Pokémon Company.',
   'settingsAttributionBody':

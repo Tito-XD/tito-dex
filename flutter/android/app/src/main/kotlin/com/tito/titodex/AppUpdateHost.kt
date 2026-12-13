@@ -31,6 +31,16 @@ class AppUpdateHost(private val activity: Activity) {
                             "arm64" to Build.SUPPORTED_ABIS.contains("arm64-v8a"),
                         ))
                     }
+                    // Device class for the feedback form: never a serial,
+                    // Android ID or account.
+                    "device" -> result.success(mapOf(
+                        "device" to listOf(Build.MANUFACTURER, Build.MODEL)
+                            .filter { it.isNotBlank() }
+                            .distinct()
+                            .joinToString(" "),
+                        "androidVersion" to Build.VERSION.RELEASE,
+                        "sdkInt" to Build.VERSION.SDK_INT,
+                    ))
                     "install" -> {
                         val path = call.argument<String>("path")
                         val expectedHash = call.argument<String>("sha256")

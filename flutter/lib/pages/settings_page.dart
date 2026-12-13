@@ -41,6 +41,7 @@ import '../widgets/secondary_page_scaffold.dart';
 import '../widgets/settings_expandable_section.dart';
 import '../widgets/sticker_card.dart';
 import '../widgets/app_update_card.dart';
+import '../widgets/app_feedback_card.dart';
 import '../widgets/trainer_shortcut_button.dart';
 import '../widgets/tito_confirm_dialog.dart';
 import '../widgets/tito_progress_dialog.dart';
@@ -1276,6 +1277,8 @@ class _SettingsPageState extends State<SettingsPage> {
             const AppUpdateCard(),
             const SizedBox(height: 16),
           ],
+          const AppFeedbackCard(),
+          const SizedBox(height: 16),
           if (widget.onShowIntroduction != null) ...[
             OutlinedButton.icon(
               onPressed: widget.onShowIntroduction,
