@@ -4,9 +4,9 @@
 
 | Field | Value |
 | --- | --- |
-| **Latest release** | [v0.9.26](https://github.com/Tito-XD/tito-dex/releases/tag/v0.9.26) |
-| **`main` / lite source** | `0.9.26+224` (`flutter/pubspec.yaml`) |
-| **Offline package** | `0.9.26-offline+225` — APK-bundled verified v20 archive |
+| **Latest release** | [v0.9.27](https://github.com/Tito-XD/tito-dex/releases/tag/v0.9.27) |
+| **`main` / lite source** | `0.9.27+226` (`flutter/pubspec.yaml`) |
+| **Offline package** | `0.9.27-offline+227` — APK-bundled verified v20 archive |
 | **Journey Assistant** | Built into the host APK with three offline HGSS chains; reviewed online blockers also cover DPPt, BW/BW2, XY, ORAS, SM/USUM, SWSH, BDSP, PLA and SV; legacy 1.0.0 content APK remains read-compatible |
 | **Offline dex bundle** | **v20** live on CDN and embedded in the Offline APK — 1025 species, 803 form records, complete item text/icons, audited form media, verified reference/gameplay projections, CDN prefix `/v5/`; `/v4/` rollback |
 | **UI language** | Simplified Chinese default; English follows the OS / Android per-app language. No in-app switch (`flutter/lib/l10n/`) |
@@ -47,7 +47,7 @@ Visual identity: blue-gray + cream + deep navy, sticker cards, `DeviceShell`, bu
 
 ## Independent development tracks (reviewed 2026-11-04)
 
-- Stable App is v0.9.26 (published from `33ea03e`). Its release-source CI passed;
+- Stable App is v0.9.27 (published from `0f97441`). Its release-source CI passed;
   physical RG/controller, browser and signed-upgrade acceptance remain open.
 - Launcher is now the independent [Tito-XD/tito-dex-launcher](https://github.com/Tito-XD/tito-dex-launcher)
   project. Its `main` / `acdb92f` README and build source identify
@@ -107,11 +107,19 @@ adds per-digit odometer numbers with per-slot memory, reorganized
 damage/party/matchup result cards, `showTitoConfirmDialog` for destructive
 actions, retryable error panels and several dex/team fixes.
 
-## Current feature status (latest release line: v0.9.26)
+v0.9.27 (`0.9.27+226` / `0.9.27-offline+227`, from `0f97441` on 2026-12-13)
+makes Allo the bundled Latin UI font, replaces per-digit flips with a
+mechanical odometer (`TitoAnimatedNumber`) that passes through every
+intermediate value, removes the experimental retro number styles and adds the
+in-app feedback form (`AppFeedbackCard`, see below).
 
-**Compatible Exa/Ask rollout live (2026-10-10):** Worker `c33bf145-42ee-4a7c-a075-b79bb2ee811c` serves 100% from verified source `75304f9`. Exa is primary, Tavily and DeepSeek native search are off; Qwen uses a bounded DeepSeek text fallback. Four candidate and two ordinary production requests returned answers, including old/new context shapes. Health and the latest deployment were verified; this is API behavior evidence, not an independent audit of every retrieved Pokémon fact.
+## Current feature status (latest release line: v0.9.27)
 
-**Qwen removed in source (2026-11-18, not deployed):** the Journey Worker no longer binds Workers AI or uses `@cf/qwen/qwen3-30b-a3b-fp8`. DeepSeek V4 Flash text through the existing AI Gateway BYOK alias (`DEEPSEEK_TEXT_ENABLED`, renamed from `DEEPSEEK_TEXT_FALLBACK_ENABLED`) is the only routing/compose/verify model; `/health` reports `publicModel: deepseek-text` and repeats it in `publicModelFallback` for App v0.9.26 and earlier. Answer modes are now `curated_sources_model` / `multi_source_model`; the App still reads the old `_qwen` values from saved conversations. Production keeps running the Qwen version until this source is deployed.
+**Compatible Exa/Ask rollout live (2026-10-10):** Worker `c33bf145-42ee-4a7c-a075-b79bb2ee811c` serves 100% from verified source `75304f9`. Exa is primary, Tavily and DeepSeek native search are off; Qwen uses a bounded DeepSeek text fallback. Four candidate and two ordinary production requests returned answers, including old/new context shapes. Health and the latest deployment were verified; this is API behavior evidence, not an independent audit of every retrieved Pokémon fact. Superseded on 2026-11-23 by the DeepSeek-only Worker below.
+
+**Qwen removed and live (source 2026-11-18, deployed 2026-11-23):** the Journey Worker no longer binds Workers AI or uses `@cf/qwen/qwen3-30b-a3b-fp8`. DeepSeek V4 Flash text through the existing AI Gateway BYOK alias (`DEEPSEEK_TEXT_ENABLED`, renamed from `DEEPSEEK_TEXT_FALLBACK_ENABLED`) is the only routing/compose/verify model; `/health` reports `publicModel: deepseek-text` and repeats it in `publicModelFallback` for App v0.9.26 and earlier. Answer modes are now `curated_sources_model` / `multi_source_model`; the App still reads the old `_qwen` values from saved conversations. Worker version `11ef9ddc-ed26-4f0e-b815-5645bfc6de17` serves 100% of production from `2abf20e`; `c33bf145-42ee-4a7c-a075-b79bb2ee811c` is the rollback version. `/health` was re-checked on 2026-12-13 and reports `publicModel: deepseek-text`.
+
+**In-app feedback (v0.9.27):** Settings → 关于与高级 shows `AppFeedbackCard` (`flutter/lib/widgets/app_feedback_card.dart`; client in `flutter/lib/features/feedback/app_feedback.dart`). It posts to the website's feedback endpoint with the `X-TitoDex-App` header, a UUID id, category `bug|idea|other`, an optional nickname and an `app` object (version, channel, device class, Android release, UI language) — never saves, party or trainer data. The feedback worker, kept in the private `tito-dex-web` repository, stores the message in D1 and mirrors TitoDex site and App rows into public issues in `Tito-XD/tito-dex` with labels `feedback`, `source:app`/`source:web` and `type:<category>`; blog (`cafe:*`) messages stay private and email-only. The card states that messages are published and shows the attached rows before sending; a prefilled GitHub issue page remains for players who prefer GitHub.
 
 ### v0.9.24: compact Search and Exa/Ask integration
 
@@ -125,6 +133,7 @@ actions, retryable error panels and several dex/team fixes.
   Exa queries Chinese/English in parallel; Tavily and DeepSeek native web
   search remain disabled by default. Qwen organizes sources with a bounded
   DeepSeek text fallback; grounding and contradictory-evidence guards remain.
+  Superseded on 2026-11-23: production now composes with DeepSeek text only.
 - Ask citations open through browser-owned Custom Tabs (pinned 2.5.0), retain
   public source URLs, and reject local/private URL forms. The two status
   columns show connection/session; new conversations live in the switcher.
